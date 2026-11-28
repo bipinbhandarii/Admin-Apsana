@@ -24,7 +24,7 @@ import {
   updateDoc,
 } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 
-const FIREBASE_CONFIG = {
+FIREBASE_CONFIG = {
   projectId: 'flash-heading-7k58t',
   appId: '1:398286607157:web:27980bbf065599bf38b27c',
   apiKey: 'AIzaSyCkNojbrSEhj-GmrO9YDZ2CjVkAWecY8bk',
