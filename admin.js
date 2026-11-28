@@ -36,7 +36,7 @@ const FIREBASE_CONFIG = {
 
 const ALLOWED_ADMIN_EMAIL = 'info@admin.apsana.com.np';
 
-const firebaseApp = initializeApp(FIREBASE_CONFIG);
+firebaseApp = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp, FIREBASE_CONFIG.firestoreDatabaseId);
 const googleProvider = new GoogleAuthProvider();
