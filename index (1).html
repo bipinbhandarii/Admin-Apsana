@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LLCLTD APSANA — Admin Orders Panel</title>
+    <meta
+      name="description"
+      content="Restricted LLCLTD APSANA Admin Panel for managing Non-Resident US LLC and UK LTD formation orders, customer outreach, and document delivery."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Public+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./admin.css" />
+  </head>
+  <body>
+    <header class="admin-header">
+      <div class="container header-inner">
+        <div class="brand-block">
+          <span class="brand-mark">LLCLTD APSANA</span>
+          <span class="brand-tag">Admin Panel</span>
+        </div>
+
+        <div id="header-user-controls" class="header-user hidden">
+          <span id="signed-in-email" class="admin-email-chip"></span>
+          <button id="sign-out-btn" type="button" class="btn btn-outline btn-sm">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <section id="auth-loading-view" class="auth-wrapper">
+      <div class="auth-card">
+        <p class="eyebrow">LLCLTD APSANA · Incorporation Desk</p>
+        <h1 class="auth-title">Checking admin session...</h1>
+        <p class="auth-desc">Verifying Firebase authentication state before loading any order records.</p>
+      </div>
+    </section>
+
+    <section id="auth-signin-view" class="auth-wrapper hidden">
+      <div class="auth-card">
+        <p class="eyebrow">Restricted Workspace</p>
+        <h1 class="auth-title">Admin Sign-In Required</h1>
+        <p class="auth-desc">
+          Sign in with the authorized admin account
+          <span class="font-mono">info@admin.apsana.com.np</span> to view and manage customer
+          formation orders.
+        </p>
+
+        <div style="margin-top: 1.25rem">
+          <button id="google-signin-btn" type="button" class="btn btn-primary" style="width: 100%">
+            Sign in with Google
+          </button>
+        </div>
+
+        <div class="auth-divider">or verified email &amp; password</div>
+
+        <form id="email-signin-form" novalidate>
+          <div class="field-group">
+            <label for="login-email" class="field-label">Admin Email</label>
+            <input
+              id="login-email"
+              type="email"
+              class="input-control"
+              value="info@admin.apsana.com.np"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="field-group">
+            <label for="login-password" class="field-label">Password</label>
+            <input
+              id="login-password"
+              type="password"
+              class="input-control"
+              placeholder="Enter Firebase account password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button id="email-signin-btn" type="submit" class="btn btn-outline" style="width: 100%">
+            Sign in with Email &amp; Password
+          </button>
+        </form>
+
+        <div id="auth-error-box" class="alert-box alert-danger hidden" role="alert"></div>
+      </div>
+    </section>
+
+    <section id="auth-denied-view" class="auth-wrapper hidden">
+      <div class="auth-card">
+        <p class="eyebrow">Security Gate</p>
+        <h1 class="auth-title">Access Restricted</h1>
+        <p class="auth-desc">
+          Signed in as <strong id="denied-email-label" class="font-mono"></strong>. Only the
+          verified admin account <span class="font-mono">info@admin.apsana.com.np</span> can read or
+          modify formation orders.
+        </p>
+
+        <div class="action-row" style="margin-top: 1.25rem">
+          <button id="switch-account-btn" type="button" class="btn btn-primary">
+            Switch Google Account
+          </button>
+          <button id="denied-signout-btn" type="button" class="btn btn-outline">Sign Out</button>
+        </div>
+      </div>
+    </section>
+
+    <main id="dashboard-view" class="dashboard-main hidden">
+      <div class="container">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <p class="kpi-label">Total Orders</p>
+            <p id="kpi-total" class="kpi-value">0</p>
+          </div>
+          <div class="kpi-card">
+            <p class="kpi-label">Pending</p>
+            <p id="kpi-pending" class="kpi-value">0</p>
+          </div>
+          <div class="kpi-card">
+            <p class="kpi-label">Processing</p>
+            <p id="kpi-processing" class="kpi-value">0</p>
+          </div>
+          <div class="kpi-card">
+            <p class="kpi-label">Docs Sent / Completed</p>
+            <p id="kpi-completed" class="kpi-value">0</p>
+          </div>
+        </div>
+
+        <div class="toolbar-card">
+          <div class="search-wrap">
+            <label for="order-search-input" class="sr-only">Search orders</label>
+            <input
+              id="order-search-input"
+              type="search"
+              class="input-control"
+              placeholder="Search reference, company, founder, email, city..."
+            />
+          </div>
+
+          <div class="filter-row" role="group" aria-label="Filter orders">
+            <button type="button" class="filter-btn active" data-order-filter="all">All</button>
+            <button type="button" class="filter-btn" data-order-filter="pending">Pending</button>
+            <button type="button" class="filter-btn" data-order-filter="processing">Processing</button>
+            <button type="button" class="filter-btn" data-order-filter="documents_sent">
+              Documents Sent
+            </button>
+            <button type="button" class="filter-btn" data-order-filter="completed">Completed</button>
+            <button type="button" class="filter-btn" data-order-filter="US">US LLC</button>
+            <button type="button" class="filter-btn" data-order-filter="UK">UK LTD</button>
+          </div>
+        </div>
+
+        <div id="dashboard-banner" class="alert-box hidden" role="status"></div>
+
+        <div class="workspace-grid">
+          <section class="panel-card" aria-label="Customer orders queue">
+            <div class="panel-head">
+              <h2 class="panel-title">Formation Orders</h2>
+              <span id="orders-count-label" class="panel-count">0 orders</span>
+            </div>
+            <div id="orders-list" class="orders-list"></div>
+          </section>
+
+          <section class="panel-card" aria-label="Order inspector">
+            <div id="inspector-empty" class="inspector-empty">
+              Select an order from the queue to inspect client details, update status, contact the
+              founder, or send incorporation documents.
+            </div>
+
+            <div id="inspector-content" class="hidden">
+              <div class="inspector-header">
+                <div>
+                  <div class="action-row">
+                    <span id="insp-ref" class="order-ref"></span>
+                    <span id="insp-status-badge" class="badge"></span>
+                    <span id="insp-jur-badge" class="badge badge-jur"></span>
+                  </div>
+                  <h2 id="insp-company" class="inspector-title"></h2>
+                  <p id="insp-subtitle" class="inspector-sub"></p>
+                </div>
+                <div class="order-ref" id="insp-submitted-date"></div>
+              </div>
+
+              <div class="tab-strip" role="tablist">
+                <button type="button" class="tab-btn active" data-insp-tab="overview">
+                  Overview &amp; Status
+                </button>
+                <button type="button" class="tab-btn" data-insp-tab="contact">
+                  Contact Customer
+                </button>
+                <button type="button" class="tab-btn" data-insp-tab="documents">
+                  Send Documents
+                </button>
+                <button type="button" class="tab-btn" data-insp-tab="history">History</button>
+              </div>
+
+              <div class="inspector-body">
+                <!-- Overview & Status Tab -->
+                <div id="tab-overview">
+                  <div class="detail-grid">
+                    <div class="detail-cell">
+                      <p class="detail-label">Founder / Director</p>
+                      <p id="ov-founder" class="detail-value"></p>
+                    </div>
+                    <div class="detail-cell">
+                      <p class="detail-label">Client Country</p>
+                      <p id="ov-country" class="detail-value"></p>
+                    </div>
+                    <div class="detail-cell">
+                      <p class="detail-label">Email Address</p>
+                      <p id="ov-email" class="detail-value font-mono"></p>
+                    </div>
+                    <div class="detail-cell">
+                      <p class="detail-label">WhatsApp Number</p>
+                      <p id="ov-phone" class="detail-value font-mono"></p>
+                    </div>
+                    <div class="detail-cell">
+                      <p class="detail-label">Package &amp; Fee</p>
+                      <p id="ov-package" class="detail-value"></p>
+                    </div>
+                    <div class="detail-cell">
+                      <p class="detail-label">Registration Location</p>
+                      <p id="ov-location" class="detail-value"></p>
+                    </div>
+                    <div class="detail-cell detail-cell-wide">
+                      <p class="detail-label">Selected Business Banking &amp; Payment Partners</p>
+                      <p id="ov-banks" class="detail-value"></p>
+                    </div>
+                    <div class="detail-cell detail-cell-wide">
+                      <p class="detail-label">Founder Intake Notes</p>
+                      <p id="ov-notes" class="detail-value"></p>
+                    </div>
+                  </div>
+
+                  <form id="status-update-form" class="section-box">
+                    <h3 class="section-box-title">Update Order Status &amp; Desk Notes</h3>
+                    <div class="field-group">
+                      <label for="status-select" class="field-label">Order Status</label>
+                      <select id="status-select" class="select-control">
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="documents_sent">Documents Sent</option>
+                        <option value="completed">Completed</option>
+                      </select>
+                    </div>
+                    <div class="field-group">
+                      <label for="admin-notes-input" class="field-label">Internal Desk Notes</label>
+                      <textarea
+                        id="admin-notes-input"
+                        class="textarea-control"
+                        placeholder="Add filing numbers, EIN progress, or banking follow-up notes..."
+                      ></textarea>
+                    </div>
+                    <div class="action-row">
+                      <button id="save-status-btn" type="submit" class="btn btn-primary">
+                        Save Status &amp; Notes
+                      </button>
+                      <span id="status-save-feedback" class="font-mono" style="font-size: 0.75rem"></span>
+                    </div>
+                  </form>
+
+                  <div class="danger-zone">
+                    <div style="font-size: 0.8125rem; color: var(--ink-muted)">
+                      Documents sent logged: <strong id="ov-sent-docs-count" class="font-mono">0</strong>
+                    </div>
+                    <div class="action-row">
+                      <button id="delete-order-init-btn" type="button" class="btn btn-danger-outline btn-sm">
+                        Delete Order
+                      </button>
+                      <div id="delete-confirm-group" class="action-row hidden">
+                        <button id="delete-order-confirm-btn" type="button" class="btn btn-danger btn-sm">
+                          Confirm Delete
+                        </button>
+                        <button id="delete-order-cancel-btn" type="button" class="btn btn-outline btn-sm">
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Contact Customer Tab -->
+                <div id="tab-contact" class="hidden">
+                  <div class="quick-templates">
+                    <button type="button" class="btn btn-outline btn-sm" data-msg-template="welcome">
+                      Welcome Template
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" data-msg-template="payment">
+                      Invoice / Payment
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" data-msg-template="kyc">
+                      KYC Request
+                    </button>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="contact-subject" class="field-label">Email Subject</label>
+                    <input id="contact-subject" type="text" class="input-control" />
+                  </div>
+
+                  <div class="field-group">
+                    <label for="contact-message" class="field-label">Message to Customer</label>
+                    <textarea id="contact-message" class="textarea-control" style="min-height: 9rem"></textarea>
+                  </div>
+
+                  <div class="action-row">
+                    <a
+                      id="contact-whatsapp-link"
+                      href="#"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-success"
+                    >
+                      WhatsApp Customer
+                    </a>
+                    <a
+                      id="contact-gmail-link"
+                      href="#"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-primary"
+                    >
+                      Open in Gmail
+                    </a>
+                    <a id="contact-mailto-link" href="#" class="btn btn-outline">Open Email App</a>
+                    <button id="log-contact-btn" type="button" class="btn btn-outline">
+                      Save Note to History
+                    </button>
+                  </div>
+                  <div id="contact-feedback" class="alert-box hidden"></div>
+                </div>
+
+                <!-- Send Documents Tab -->
+                <div id="tab-documents" class="hidden">
+                  <div class="action-row" style="justify-content: space-between; margin-bottom: 0.75rem">
+                    <p style="margin: 0; font-size: 0.875rem; color: var(--ink-secondary)">
+                      Select package documents to include in your dispatch message:
+                    </p>
+                    <div class="action-row">
+                      <button type="button" class="btn btn-outline btn-sm" data-doc-preset="all">
+                        Select All
+                      </button>
+                      <button type="button" class="btn btn-outline btn-sm" data-doc-preset="company">
+                        Company Docs
+                      </button>
+                      <button type="button" class="btn btn-outline btn-sm" data-doc-preset="address">
+                        Address Proof
+                      </button>
+                      <button type="button" class="btn btn-outline btn-sm" data-doc-preset="clear">
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="doc-checklist-container" class="doc-checklist"></div>
+
+                  <div class="field-group">
+                    <label for="docs-subject" class="field-label">Delivery Subject</label>
+                    <input id="docs-subject" type="text" class="input-control" />
+                  </div>
+
+                  <div class="field-group">
+                    <label for="docs-note" class="field-label">Delivery Cover Note</label>
+                    <textarea id="docs-note" class="textarea-control" style="min-height: 6.5rem"></textarea>
+                  </div>
+
+                  <div class="action-row">
+                    <a
+                      id="docs-gmail-link"
+                      href="#"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-primary"
+                    >
+                      Send via Gmail
+                    </a>
+                    <a
+                      id="docs-whatsapp-link"
+                      href="#"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-success"
+                    >
+                      Send Checklist on WhatsApp
+                    </a>
+                    <a id="docs-mailto-link" href="#" class="btn btn-outline">Open Email App</a>
+                    <button id="mark-docs-sent-btn" type="button" class="btn btn-outline">
+                      Mark Documents Sent &amp; Log
+                    </button>
+                  </div>
+                  <div id="docs-feedback" class="alert-box hidden"></div>
+                </div>
+
+                <!-- History Tab -->
+                <div id="tab-history" class="hidden">
+                  <div id="history-list" class="history-list"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="./admin.js"></script>
+  </body>
+</html>
