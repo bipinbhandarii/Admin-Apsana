@@ -21,15 +21,23 @@ import {
   updateDoc,
 } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 
-const FIREBASE_CONFIG = {
-  projectId: 'flash-heading-7k58t',
-  appId: '1:398286607157:web:27980bbf065599bf38b27c',
-  apiKey: 'AIzaSyCkNojbrSEhj-GmrO9YDZ2CjVkAWecY8bk',
-  authDomain: 'flash-heading-7k58t.firebaseapp.com',
-  firestoreDatabaseId: 'ai-studio-globalbusinessfo-d3f08d8a-dc38-430b-912d-adb57721f83e',
-  storageBucket: 'flash-heading-7k58t.firebasestorage.app',
-  messagingSenderId: '398286607157',
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCkNojbrSEhj-GmrO9YDZ2CjVkAWecY8bk",
+  authDomain: "flash-heading-7k58t.firebaseapp.com",
+  projectId: "flash-heading-7k58t",
+  storageBucket: "flash-heading-7k58t.firebasestorage.app",
+  messagingSenderId: "398286607157",
+  appId: "1:398286607157:web:27980bbf065599bf38b27c"
 };
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
 
 const ALLOWED_ADMIN_EMAIL = 'info@admin.apsana.com.np';
 
