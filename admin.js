@@ -34,7 +34,7 @@ const FIREBASE_CONFIG = {
   messagingSenderId: '398286607157',
 };
 
-const ALLOWED_ADMIN_EMAIL = 'info@admin.apsana.com.np;
+const ALLOWED_ADMIN_EMAIL = 'bbir3419@gmail.com;
 
 const firebaseApp = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(firebaseApp);
