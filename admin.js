@@ -928,7 +928,7 @@ onAuthStateChanged(auth, (user) => {
   }
 
   const email = (user.email || '').toLowerCase();
-  const isVerifiedAdmin = email === ALLOWED_ADMIN_EMAIe;ALLOWED_ADMIN_EMAIl;
+  const isVerifiedAdmin = email === ALLOWED_ADMIN_EMAIL;
 
   headerControls.classList.remove('hidden');
   signedInEmail.textContent = user.email || 'Signed-in user';
