@@ -40,10 +40,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 const ALLOWED_ADMIN_EMAIL = 'info@admin.apsana.com.np';
-
-const firebaseApp = initializeApp(FIREBASE_CONFIG);
-const auth = getAuth(firebaseApp);
-const db = getFirestore(firebaseApp, FIREBASE_CONFIG.firestoreDatabaseId);
+const auth = getAuth(app);
+const db = getFirestore(app, FIREBASE_CONFIG.firestoreDatabaseId);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
